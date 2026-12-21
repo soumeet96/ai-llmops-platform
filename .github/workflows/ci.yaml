@@ -1,0 +1,79 @@
+name: LLMOps CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate LLMOps Helm chart
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v5.0.1
+        with:
+          version: v4.3.3
+
+      - name: Helm lint
+        run: helm lint charts/llmops
+
+      - name: Render Kubernetes manifests
+        run: |
+          mkdir -p ci-output
+
+          helm template llmops charts/llmops \
+            --namespace llmops \
+            > ci-output/rendered.yaml
+
+      - name: Validate Kubernetes schemas
+        run: |
+          docker run --rm \
+            -v "$PWD/ci-output:/scan:ro" \
+            ghcr.io/yannh/kubeconform:v0.8.0 \
+            -strict \
+            -summary \
+            -kubernetes-version 1.35.0 \
+            /scan/rendered.yaml
+
+      - name: Trivy security scan
+        run: |
+          docker run --rm \
+            -v "$PWD/ci-output:/scan:ro" \
+            aquasec/trivy:0.77.0 \
+            config \
+            --format json \
+            --severity HIGH,CRITICAL \
+            --exit-code 0 \
+            /scan/rendered.yaml \
+            > ci-output/trivy-report.json
+
+      - name: Enforce critical security gate
+        run: |
+          jq -e '
+            [.Results[]?.Misconfigurations[]? |
+            select(.Severity == "CRITICAL")] |
+            length == 0
+          ' ci-output/trivy-report.json
+
+      - name: Upload validation artifacts
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: llmops-validation-report
+          path: ci-output/
+          retention-days: 7
