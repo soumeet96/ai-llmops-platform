@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: llmops-platform
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/soumeet96/ai-llmops-platform.git
+    targetRevision: main
+    path: charts/llmops
+    helm:
+      releaseName: llmops
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: llmops
+
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
