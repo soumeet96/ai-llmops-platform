@@ -18,5 +18,8 @@ spec:
     namespace: llmops
 
   syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true
