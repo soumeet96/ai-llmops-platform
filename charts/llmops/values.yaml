@@ -1,0 +1,40 @@
+ollama:
+  image:
+    repository: ollama/ollama
+    tag: "0.40.24"
+    pullPolicy: IfNotPresent
+
+  model: "qwen3:0.6b"
+  contextLength: "2048"
+  numParallel: "1"
+  maxLoadedModels: "1"
+
+  persistence:
+    size: 5Gi
+
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "4"
+      memory: "3Gi"
+
+
+litellm:
+  image:
+    repository: ghcr.io/berriai/litellm
+    tag: "v1.114.1"
+    pullPolicy: IfNotPresent
+
+  replicas: 1
+  modelAlias: qwen-local
+  existingSecret: litellm-secret
+
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+    limits:
+      cpu: "2"
+      memory: "1536Mi"

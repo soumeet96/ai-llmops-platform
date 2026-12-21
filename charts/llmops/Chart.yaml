@@ -1,0 +1,6 @@
+apiVersion: v2
+name: llmops
+description: Self-hosted LLMOps platform with Ollama and LiteLLM
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

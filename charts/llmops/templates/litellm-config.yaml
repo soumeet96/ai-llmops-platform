@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: litellm-config
+  namespace: {{ .Release.Namespace }}
+data:
+  config.yaml: |
+    model_list:
+      - model_name: {{ .Values.litellm.modelAlias | quote }}
+        litellm_params:
+          model: {{ printf "ollama_chat/%s" .Values.ollama.model | quote }}
+          api_base: http://ollama.{{ .Release.Namespace }}.svc.cluster.local:11434
+
+    general_settings:
+      master_key: os.environ/LITELLM_MASTER_KEY
