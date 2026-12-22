@@ -13,3 +13,7 @@ data:
 
     general_settings:
       master_key: os.environ/LITELLM_MASTER_KEY
+    
+    litellm_settings:
+      callbacks:
+        - prometheus
