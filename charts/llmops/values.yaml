@@ -38,3 +38,25 @@ litellm:
     limits:
       cpu: "2"
       memory: "1536Mi"
+
+prometheus:
+  enabled: true
+
+  image:
+    repository: prom/prometheus
+    tag: "v3.13.7"
+    pullPolicy: IfNotPresent
+
+  scrapeInterval: 15s
+  retention: 24h
+
+  persistence:
+    size: 2Gi
+
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
