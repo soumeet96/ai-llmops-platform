@@ -60,3 +60,24 @@ prometheus:
     limits:
       cpu: "500m"
       memory: "512Mi"
+
+grafana:
+  enabled: true
+
+  image:
+    repository: grafana/grafana
+    tag: "13.4.0"
+    pullPolicy: IfNotPresent
+
+  existingSecret: grafana-admin
+
+  persistence:
+    size: 1Gi
+
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
